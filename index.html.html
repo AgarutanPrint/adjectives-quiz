@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjectives Quiz 🌟</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#2BBFB0;--navy:#1B3A6B;--yellow:#FFD94A;--coral:#FF6B6B;
+    --green:#27AE60;--purple:#7B5EA7;--orange:#F39C12;--bg:#FEFDF6;
+    --white:#FFFFFF;--gray:#666666;--lgray:#F0F0E8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+    background-image:radial-gradient(circle,#2BBFB020 1px,transparent 1px),radial-gradient(circle,#FFD94A20 1px,transparent 1px);
+    background-size:40px 40px,60px 60px;pointer-events:none;z-index:0;}
+  .container{max-width:680px;margin:0 auto;padding:20px 16px 40px;position:relative;z-index:1;}
+  .header{text-align:center;padding:24px 0 16px;}
+  .header h1{font-family:'Baloo 2',cursive;font-size:clamp(1.8rem,5vw,2.4rem);font-weight:800;color:var(--navy);}
+  .header h1 span{color:var(--teal);}
+  .header p{color:var(--gray);font-size:0.95rem;margin-top:6px;}
+  .screen{display:none;}.screen.active{display:block;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .card{background:var(--white);border-radius:20px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.08);margin-bottom:16px;}
+  .section-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;}
+  .section-btn{background:var(--white);border:2.5px solid var(--lgray);border-radius:16px;padding:16px 12px;cursor:pointer;text-align:center;transition:all 0.2s;font-family:'Nunito',sans-serif;}
+  .section-btn:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,0.1);}
+  .sec-emoji{font-size:1.8rem;display:block;margin-bottom:6px;}
+  .sec-num{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray);}
+  .sec-title{font-size:0.82rem;font-weight:700;color:var(--navy);margin-top:2px;line-height:1.3;}
+  .sec-desc{font-size:0.7rem;color:var(--gray);margin-top:3px;line-height:1.3;}
+  .s1{border-color:#2BBFB0;background:#D6F5F2;}
+  .s2{border-color:#FF6B6B;background:#FFE8E8;}
+  .s3{border-color:#FFD94A;background:#FFF8CC;}
+  .s4{border-color:#7B5EA7;background:#F0EBF8;}
+  .s5{border-color:#27AE60;background:#E8F8EE;}
+  .s6{border-color:#1B3A6B;background:#E8EDF5;grid-column:1/-1;}
+  .progress-wrap{background:var(--lgray);border-radius:999px;height:10px;margin:10px 0;overflow:hidden;}
+  .progress-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--navy));transition:width 0.4s ease;}
+  .progress-info{display:flex;justify-content:space-between;font-size:0.8rem;color:var(--gray);font-weight:600;}
+  .score-badge{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);border-radius:999px;padding:6px 14px;font-weight:800;font-size:0.9rem;color:var(--navy);}
+  .section-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+  .section-title-tag{background:var(--navy);color:white;border-radius:999px;padding:6px 14px;font-size:0.8rem;font-weight:800;}
+  .rule-box{background:var(--lgray);border-radius:10px;padding:9px 12px;font-size:0.82rem;color:var(--navy);font-weight:700;margin-bottom:10px;border-left:4px solid var(--teal);}
+  .q-label{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin-bottom:8px;}
+  .q-text{font-family:'Baloo 2',cursive;font-size:clamp(0.95rem,3vw,1.15rem);font-weight:700;color:var(--navy);margin-bottom:12px;line-height:1.4;}
+  .wrong-box{background:#FFE8E8;border:2px solid var(--coral);border-radius:12px;padding:12px 14px;font-size:1rem;color:var(--coral);font-weight:700;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px;}
+  .wrong-box::before{content:'✗';font-size:1.1rem;flex-shrink:0;}
+  .answer-input{width:100%;border:2.5px solid var(--lgray);border-radius:12px;padding:12px 14px;font-size:1rem;font-family:'Nunito',sans-serif;font-weight:600;color:var(--navy);background:var(--white);outline:none;transition:border-color 0.2s;margin-bottom:8px;}
+  .answer-input:focus{border-color:var(--teal);}
+  .answer-input.correct{border-color:var(--green);background:#E8F8EE;}
+  .answer-input.almost{border-color:var(--orange);background:#FEF5E7;}
+  .answer-input.wrong{border-color:var(--coral);background:#FFE8E8;}
+  .choices{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+  .choice-btn{background:var(--white);border:2.5px solid var(--lgray);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;font-size:0.92rem;font-weight:600;color:var(--navy);transition:all 0.2s;display:flex;align-items:center;gap:10px;}
+  .choice-btn:hover:not(:disabled){border-color:var(--teal);background:#D6F5F2;transform:translateX(3px);}
+  .choice-letter{width:26px;height:26px;border-radius:50%;background:var(--lgray);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:800;flex-shrink:0;}
+  .choice-btn.correct-choice{border-color:var(--green);background:#E8F8EE;}
+  .choice-btn.correct-choice .choice-letter{background:var(--green);color:white;}
+  .choice-btn.wrong-choice{border-color:var(--coral);background:#FFE8E8;}
+  .choice-btn.wrong-choice .choice-letter{background:var(--coral);color:white;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:12px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;transition:all 0.2s;width:100%;}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+  .btn-teal{background:var(--teal);color:white;}
+  .btn-navy{background:var(--navy);color:white;}
+  .btn-outline{background:transparent;border:2.5px solid var(--lgray);color:var(--navy);}
+  .btn-sm{padding:8px 14px;font-size:0.82rem;width:auto;}
+  .btn-row{display:flex;gap:10px;}.btn-row .btn{flex:1;}
+  .hint-btn{background:#FFF8CC;border:2px solid var(--yellow);color:var(--navy);border-radius:10px;padding:8px 14px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:800;transition:all 0.2s;white-space:nowrap;}
+  .hint-btn:hover{background:var(--yellow);}
+  .hint-btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .exit-btn{background:#FFE8E8;border:2px solid var(--coral);color:var(--coral);border-radius:10px;padding:6px 12px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:800;}
+  .input-row{display:flex;gap:8px;margin-bottom:12px;}
+  .feedback{border-radius:12px;padding:13px 15px;margin-bottom:12px;font-weight:700;display:none;animation:popIn 0.3s ease;}
+  @keyframes popIn{from{transform:scale(0.95);opacity:0}to{transform:scale(1);opacity:1}}
+  .feedback.show{display:block;}
+  .feedback.correct-fb{background:#E8F8EE;border:2px solid var(--green);color:#1a7a40;}
+  .feedback.almost-fb{background:#FEF5E7;border:2px solid var(--orange);color:#935a00;}
+  .feedback.wrong-fb{background:#FFE8E8;border:2px solid var(--coral);color:#c0392b;}
+  .fb-title{font-size:1.05rem;margin-bottom:5px;}
+  .fb-explain{font-weight:600;font-size:0.86rem;line-height:1.5;}
+  .fb-correct{font-size:0.86rem;margin-top:6px;padding:7px 10px;background:rgba(255,255,255,0.6);border-radius:8px;}
+  .result-circle{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--navy));display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 24px rgba(43,191,176,0.3);}
+  .result-score{font-family:'Baloo 2',cursive;font-size:2rem;font-weight:800;color:white;line-height:1;}
+  .result-label{font-size:0.65rem;color:rgba(255,255,255,0.8);font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+  .stars{font-size:1.8rem;text-align:center;margin-bottom:10px;letter-spacing:4px;}
+  .result-message{text-align:center;font-family:'Baloo 2',cursive;font-size:1.2rem;font-weight:700;color:var(--navy);margin-bottom:18px;}
+  .result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+  .stat-box{background:var(--lgray);border-radius:12px;padding:10px 6px;text-align:center;}
+  .stat-val{font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;color:var(--navy);}
+  .stat-lbl{font-size:0.68rem;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+  .tip-box{background:#FFF8CC;border:2px solid var(--yellow);border-radius:12px;padding:11px 13px;font-size:0.83rem;color:var(--navy);font-weight:600;margin-bottom:12px;}
+  .confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+  .confetti-piece{position:absolute;animation:confettiFall linear forwards;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+  @media(max-width:400px){.section-grid{grid-template-columns:1fr;}.s6{grid-column:1;}.btn-row{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🌟 Adjectives <span>Quiz</span></h1>
+    <p>Welcome to the World of Adjectives! Choose a section to begin.</p>
+  </div>
+
+  <!-- SCREEN 1: Select -->
+  <div class="screen active" id="screen-select">
+    <div class="card">
+      <div class="q-label">📚 Choose Your Section</div>
+      <div class="section-grid">
+        <button class="section-btn s1" onclick="startSection(1)">
+          <span class="sec-emoji">🎨</span>
+          <div class="sec-num">Section 1</div>
+          <div class="sec-title">Descriptive Adjectives</div>
+          <div class="sec-desc">big, red, soft, sweet...</div>
+        </button>
+        <button class="section-btn s2" onclick="startSection(2)">
+          <span class="sec-emoji">📊</span>
+          <div class="sec-num">Section 2</div>
+          <div class="sec-title">Comparative & Superlative</div>
+          <div class="sec-desc">bigger, biggest...</div>
+        </button>
+        <button class="section-btn s3" onclick="startSection(3)">
+          <span class="sec-emoji">📋</span>
+          <div class="sec-num">Section 3</div>
+          <div class="sec-title">Order of Adjectives</div>
+          <div class="sec-desc">Opinion → Size → Age → Colour</div>
+        </button>
+        <button class="section-btn s4" onclick="startSection(4)">
+          <span class="sec-emoji">👆</span>
+          <div class="sec-num">Section 4</div>
+          <div class="sec-title">Demonstrative Adjectives</div>
+          <div class="sec-desc">this, that, these, those</div>
+        </button>
+        <button class="section-btn s5" onclick="startSection(5)">
+          <span class="sec-emoji">💝</span>
+          <div class="sec-num">Section 5</div>
+          <div class="sec-title">Possessive Adjectives</div>
+          <div class="sec-desc">my, your, his, her, our...</div>
+        </button>
+        <button class="section-btn s6" onclick="startSection(6)">
+          <span class="sec-emoji">🏆</span>
+          <div class="sec-num">Final Test</div>
+          <div class="sec-title">Adjective Master Challenge!</div>
+          <div class="sec-desc">All five types together!</div>
+        </button>
+      </div>
+    </div>
+    <div class="tip-box">💡 <strong>Tip:</strong> Work through sections in order — master each type before the final challenge!</div>
+  </div>
+
+  <!-- SCREEN 2: Quiz -->
+  <div class="screen" id="screen-quiz">
+    <div class="section-bar">
+      <span class="section-title-tag" id="quiz-section-tag">Section 1</span>
+      <span class="score-badge">⭐ <span id="score-display">0</span> pts</span>
+      <button class="exit-btn" onclick="exitQuiz()">🏠 Exit</button>
+    </div>
+    <div class="rule-box" id="rule-reminder"></div>
+    <div class="progress-info">
+      <span id="q-counter">Question 1 of 10</span>
+      <span id="q-percent">0%</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="card">
+      <div class="q-label" id="q-type-label">Choose the Correct Answer</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="wrong-box" id="q-wrong" style="display:none"></div>
+      <div id="input-area" style="display:none">
+        <input type="text" class="answer-input" id="answer-input"
+               placeholder="Type your answer here..."
+               onkeydown="if(event.key==='Enter') checkAnswer()">
+        <div class="input-row">
+          <button class="btn btn-teal btn-sm" onclick="checkAnswer()" style="flex:1">✅ Check</button>
+          <button class="hint-btn" id="hint-btn" onclick="useHint()">💡 Hint (-5pts)</button>
+        </div>
+        <div id="hint-text" style="display:none;font-size:0.8rem;color:var(--orange);font-weight:700;margin-bottom:8px;padding:6px 10px;background:#FEF5E7;border-radius:8px;"></div>
+      </div>
+      <div class="choices" id="choices-area" style="display:none"></div>
+      <div class="feedback" id="feedback">
+        <div class="fb-title" id="fb-title"></div>
+        <div class="fb-explain" id="fb-explain"></div>
+        <div class="fb-correct" id="fb-correct" style="display:none"></div>
+      </div>
+      <button class="btn btn-navy" id="next-btn" style="display:none;margin-top:4px;" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Results -->
+  <div class="screen" id="screen-results">
+    <div class="card" style="text-align:center">
+      <div class="result-circle">
+        <div class="result-score" id="final-score">0</div>
+        <div class="result-label">points</div>
+      </div>
+      <div class="stars" id="stars-display">⭐⭐⭐</div>
+      <div class="result-message" id="result-message">Great job!</div>
+      <div class="result-stats">
+        <div class="stat-box"><div class="stat-val" id="stat-correct">0</div><div class="stat-lbl">✅ Correct</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-wrong">0</div><div class="stat-lbl">❌ Wrong</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-pct">0%</div><div class="stat-lbl">🎯 Score</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="retrySection()">🔄 Try Again</button>
+        <button class="btn btn-teal" onclick="backToMenu()">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+const RULES = {
+  1: '📌 Rule: Descriptive adjectives describe size, colour, shape, texture, and more!',
+  2: '📌 Rule: Comparative = -er or more (bigger). Superlative = -est or most (biggest)!',
+  3: '📌 Rule: Adjective order → Opinion → Size → Age → Colour → Material!',
+  4: '📌 Rule: This/These = near you. That/Those = far away. This+That = singular. These+Those = plural!',
+  5: '📌 Rule: Possessive adjectives show who owns something — my, your, his, her, its, our, their!',
+  6: '📌 Challenge: Use ALL five types of adjectives together! 🏆',
+};
+
+const SECTIONS = {
+  1: { name:'Descriptive Adjectives', emoji:'🎨',
+    questions:[
+      {type:'choose', question:'Which word is a descriptive adjective?', choices:['run','beautiful','quickly','and'], answer:1, explain:'"Beautiful" describes what something looks like — it is a descriptive adjective!'},
+      {type:'choose', question:'Choose the correct adjective to complete the sentence:\n"The elephant is very ___."', choices:['huge','run','happy','blue'], answer:0, explain:'"Huge" describes the SIZE of the elephant — it is a descriptive adjective!'},
+      {type:'choose', question:'Which sentence uses a descriptive adjective correctly?', choices:['She runned fast.','He has a red bag.','They go to school.','We is happy.'], answer:1, explain:'"Red" describes the colour of the bag — it is a descriptive adjective!'},
+      {type:'choose', question:'Which adjective describes TEXTURE?', choices:['tall','purple','rough','young'], answer:2, explain:'"Rough" describes how something feels — it describes TEXTURE!'},
+      {type:'choose', question:'Which adjective describes SIZE?', choices:['sweet','tiny','loud','happy'], answer:1, explain:'"Tiny" describes how small something is — it describes SIZE!'},
+      {type:'choose', question:'Which sentence has a descriptive adjective?', choices:['She runs every day.','The soup smells delicious.','They went to school.','He reads books.'], answer:1, explain:'"Delicious" describes how the soup smells — it is a descriptive adjective!'},
+      {type:'choose', question:'Which adjective describes COLOUR?', choices:['huge','golden','soft','ancient'], answer:1, explain:'"Golden" describes colour — it is a colour adjective!'},
+      {type:'choose', question:'Which word best completes: "She has a ___ flower in her hair."', choices:['purple','run','slowly','and'], answer:0, explain:'"Purple" describes the colour of the flower — it is a descriptive adjective!'},
+      {type:'choose', question:'Which adjective describes TEMPERATURE?', choices:['round','quiet','freezing','tall'], answer:2, explain:'"Freezing" describes how cold something is — it describes TEMPERATURE!'},
+      {type:'choose', question:'Which sentence uses TWO descriptive adjectives?', choices:['She runs fast.','He has a big red ball.','They play outside.','We go home.'], answer:1, explain:'"Big" (size) and "red" (colour) are both descriptive adjectives describing the ball!'},
+    ]
+  },
+  2: { name:'Comparative & Superlative', emoji:'📊',
+    questions:[
+      {type:'choose', question:'Which is the correct COMPARATIVE form of "tall"?', choices:['more tall','tallest','taller','most tall'], answer:2, explain:'"Taller" is correct! Short adjectives add -er to compare two things!'},
+      {type:'choose', question:'Which is the correct SUPERLATIVE form of "fast"?', choices:['more fast','faster','most fast','fastest'], answer:3, explain:'"Fastest" is correct! Short adjectives add -est to compare three or more things!'},
+      {type:'choose', question:'Which sentence uses comparative correctly?', choices:['She is more tall than him.','She is taller than him.','She is tallest than him.','She is tall than him.'], answer:1, explain:'"Taller than" is correct! We always use than after a comparative adjective!'},
+      {type:'choose', question:'Which is the superlative of "good"?', choices:['gooder','goodest','better','best'], answer:3, explain:'"Best" is correct! Good is irregular — good → better → best. Never write "gooder" or "goodest"!'},
+      {type:'choose', question:'Which is the comparative of "bad"?', choices:['badder','worst','worse','more bad'], answer:2, explain:'"Worse" is correct! Bad is irregular — bad → worse → worst. Never write "badder" or "more bad"!'},
+      {type:'choose', question:'Which is the comparative of "big"?', choices:['biger','biggest','more big','bigger'], answer:3, explain:'"Bigger" is correct! Short vowel + one consonant → double the consonant then add -er!'},
+      {type:'choose', question:'Which is the comparative of "happy"?', choices:['more happy','happiest','happier','happyest'], answer:2, explain:'"Happier" is correct! Adjectives ending in -y → change y to i then add -er!'},
+      {type:'choose', question:'Complete: "Today is ___ than yesterday." (hot)', choices:['hoter','hottest','more hot','hotter'], answer:3, explain:'"Hotter" is correct! Short vowel + one consonant → double consonant + -er!'},
+      {type:'choose', question:'Which sentence is correct?', choices:['This mango is gooder than that one.','This mango is more good than that one.','This mango is better than that one.','This mango is best than that one.'], answer:2, explain:'"Better than" is correct! Good → better (comparative). Never use "gooder" or "more good"!'},
+      {type:'choose', question:'Complete: "She is the ___ cyclist in our class." (good)', choices:['better','gooder','goodest','best'], answer:3, explain:'"Best" is correct! Good → better → best. Best is the superlative — comparing three or more!'},
+    ]
+  },
+  3: { name:'Order of Adjectives', emoji:'📋',
+    questions:[
+      {type:'choose', question:'What is the correct order of adjectives in this book?', choices:['Size → Opinion → Age → Colour','Colour → Size → Age → Opinion','Opinion → Size → Age → Colour','Age → Colour → Size → Opinion'], answer:2, explain:'The correct order is: Opinion → Size → Age → Colour! Always remember this order!'},
+      {type:'choose', question:'Which phrase has adjectives in the correct order?', choices:['a red big ball','a big red ball','a ball big red','a red ball big'], answer:1, explain:'"A big red ball" is correct! Size (big) comes before Colour (red)!'},
+      {type:'choose', question:'Which is correct?', choices:['an old beautiful house','a beautiful old house','a house old beautiful','a beautiful house old'], answer:1, explain:'"A beautiful old house" is correct! Opinion (beautiful) comes before Age (old)!'},
+      {type:'choose', question:'Which is correct?', choices:['a young lovely cat','a lovely young cat','a cat lovely young','a young cat lovely'], answer:1, explain:'"A lovely young cat" is correct! Opinion (lovely) comes before Age (young)!'},
+      {type:'choose', question:'Choose the correct order:\n"She has a ___ dress."', choices:['red long beautiful','long beautiful red','beautiful long red','red beautiful long'], answer:2, explain:'"Beautiful long red" is correct! Opinion → Size → Colour!'},
+      {type:'choose', question:'Which sentence is correct?', choices:['He has an old tiny brown dog.','He has a brown tiny old dog.','He has a tiny old brown dog.','He has a tiny brown old dog.'], answer:2, explain:'"A tiny old brown dog" is correct! Size → Age → Colour!'},
+      {type:'choose', question:'Which phrase has the WRONG order?', choices:['a lovely little kitten','a big old tree','a tiny green frog','a little lovely kitten'], answer:3, explain:'"A little lovely kitten" is WRONG! Opinion (lovely) must come BEFORE size (little)!'},
+      {type:'choose', question:'Which is correct?', choices:['an ancient beautiful castle','a beautiful ancient castle','a castle beautiful ancient','an ancient castle beautiful'], answer:1, explain:'"A beautiful ancient castle" is correct! Opinion (beautiful) comes before Age (ancient)!'},
+      {type:'choose', question:'Put these adjectives in the correct order: old / big / lovely', choices:['big old lovely cat','old lovely big cat','lovely big old cat','lovely old big cat'], answer:2, explain:'"Lovely big old cat" is correct! Opinion (lovely) → Size (big) → Age (old)!'},
+      {type:'choose', question:'Which sentence follows Opinion → Size → Age → Colour correctly?', choices:['She has a red little old bag.','She has a little old red bag.','She has an old little red bag.','She has a red old little bag.'], answer:1, explain:'"A little old red bag" is correct! Size (little) → Age (old) → Colour (red)!'},
+    ]
+  },
+  4: { name:'Demonstrative Adjectives', emoji:'👆',
+    questions:[
+      {type:'choose', question:'Which word is a demonstrative adjective?', choices:['big','this','quickly','red'], answer:1, explain:'"This" is a demonstrative adjective — it points to something near you!'},
+      {type:'choose', question:'Use ___ for something NEAR and SINGULAR:', choices:['those','these','that','this'], answer:3, explain:'"This" is used for something near you and singular (one thing)!'},
+      {type:'choose', question:'Use ___ for something FAR and PLURAL:', choices:['this','that','those','these'], answer:2, explain:'"Those" is used for something far away and plural (more than one)!'},
+      {type:'choose', question:'Which is correct?\n"___ books on the shelf over there are mine."', choices:['This','That','These','Those'], answer:3, explain:'"Those" is correct! The books are FAR (over there) and PLURAL (books)!'},
+      {type:'choose', question:'Which is correct?\n"___ apple in my hand is delicious."', choices:['Those','These','This','That'], answer:2, explain:'"This" is correct! The apple is NEAR (in my hand) and SINGULAR (apple)!'},
+      {type:'choose', question:'Which sentence uses demonstrative adjective correctly?', choices:['Those cat is cute.','That cats are cute.','Those cats are cute.','This cats are cute.'], answer:2, explain:'"Those cats" is correct! Cats is plural and far away, so we use "those"!'},
+      {type:'choose', question:'"___ flowers near you smell beautiful."', choices:['That','Those','This','These'], answer:3, explain:'"These" is correct! The flowers are NEAR and PLURAL!'},
+      {type:'choose', question:'Which is correct?\n"Can I have ___ cookie, please?" (cookie is right next to you)', choices:['those','that','these','this'], answer:3, explain:'"This" is correct! The cookie is NEAR and SINGULAR!'},
+      {type:'choose', question:'Which sentence is WRONG?', choices:['This is my bag.','Those are my books.','These is my pencil.','That is his dog.'], answer:2, explain:'"These is" is WRONG! "These" is plural so we use "are" not "is"!'},
+      {type:'choose', question:'"___ mountains in the distance look amazing."', choices:['This','These','That','Those'], answer:3, explain:'"Those" is correct! Mountains are FAR (in the distance) and PLURAL!'},
+    ]
+  },
+  5: { name:'Possessive Adjectives', emoji:'💝',
+    questions:[
+      {type:'choose', question:'Which word is a possessive adjective?', choices:['big','run','my','slowly'], answer:2, explain:'"My" is a possessive adjective — it shows that something belongs to me!'},
+      {type:'choose', question:'Complete: "She loves ___ cat."', choices:['his','her','their','my'], answer:1, explain:'"Her" is correct! She is female, so we use "her" to show possession!'},
+      {type:'choose', question:'Complete: "The dog wagged ___ tail."', choices:['her','their','its','his'], answer:2, explain:'"Its" is correct! For animals and things we use "its" to show possession!'},
+      {type:'choose', question:'Complete: "We forgot ___ homework."', choices:['their','his','our','my'], answer:2, explain:'"Our" is correct! We = more than one person, so we use "our"!'},
+      {type:'choose', question:'Complete: "The boys forgot ___ bags."', choices:['his','our','its','their'], answer:3, explain:'"Their" is correct! The boys = more than one person, so we use "their"!'},
+      {type:'choose', question:'Which sentence uses possessive adjective correctly?', choices:['He forgot his bag.','He forgot her bag.','He forgot their bag.','He forgot our bag.'], answer:0, explain:'"His bag" is correct! He = male singular, so we use "his"!'},
+      {type:'choose', question:'Complete: "You left ___ phone at home."', choices:['my','his','your','our'], answer:2, explain:'"Your" is correct! When talking to someone directly, we use "your"!'},
+      {type:'choose', question:'Which is correct?\n"The cat licked ___ paw."', choices:['her','his','its','their'], answer:2, explain:'"Its" is correct! For animals we use "its" unless we know the gender!'},
+      {type:'choose', question:'Complete: "I love ___ new bedroom."', choices:['your','her','his','my'], answer:3, explain:'"My" is correct! I = myself, so I use "my" to show it belongs to me!'},
+      {type:'choose', question:'Which sentence is WRONG?', choices:['She loves her dog.','They lost their keys.','He ate its lunch.','We finished our work.'], answer:2, explain:'"He ate its lunch" is wrong! For a person (he) we use "his" not "its"!'},
+    ]
+  },
+  6: { name:'Adjective Master Challenge!', emoji:'🏆',
+    questions:[
+      {type:'choose', question:'Which type of adjective is "fluffy"?', choices:['Demonstrative','Possessive','Descriptive','Comparative'], answer:2, explain:'"Fluffy" describes what something feels like — it is a DESCRIPTIVE adjective!'},
+      {type:'choose', question:'Which sentence uses comparative correctly?', choices:['She is more taller than me.','She is taller than me.','She is tallest than me.','She is the taller than me.'], answer:1, explain:'"Taller than" is correct! Short adjectives use -er + than for comparison!'},
+      {type:'choose', question:'Which phrase has adjectives in the correct order?', choices:['a red big old car','a big old red car','an old big red car','a red old big car'], answer:1, explain:'"A big old red car" is correct! Size → Age → Colour!'},
+      {type:'choose', question:'Which is correct?\n"___ books over there are mine."', choices:['This','That','These','Those'], answer:3, explain:'"Those" — far away + plural = THOSE!'},
+      {type:'choose', question:'Complete: "The children lost ___ toys."', choices:['its','his','their','our'], answer:2, explain:'"Their" — the children = plural, so we use "their"!'},
+      {type:'choose', question:'Which sentence uses a SUPERLATIVE correctly?', choices:['She is the most tall girl.','She is the tallest girl.','She is most tallest girl.','She is taller girl in class.'], answer:1, explain:'"The tallest" is correct! Short adjectives use the + -est for superlative!'},
+      {type:'choose', question:'Which adjective shows OPINION?', choices:['tiny','red','beautiful','round'], answer:2, explain:'"Beautiful" is an OPINION adjective — it tells us what we think about something!'},
+      {type:'choose', question:'Complete: "___ cat sitting next to me is very fluffy."', choices:['Those','That','These','This'], answer:3, explain:'"This" — near + singular = THIS!'},
+      {type:'choose', question:'Which sentence is correct?', choices:['He forgot his bag.','He forgot her bag.','He forgot its bag.','He forgot their bag.'], answer:0, explain:'"His bag" is correct! He = male singular → his!'},
+      {type:'choose', question:'Which sentence uses FOUR types of adjectives?', choices:['The dog runs fast.','That beautiful big old brown bear is my favourite!','She likes cats.','We go to school.'], answer:1, explain:'"That" (demonstrative) + "beautiful" (descriptive) + "big old brown" (size/age/colour) + "my" (possessive) — four types!'},
+    ]
+  }
+};
+
+let currentSection=1, currentQ=0, score=0, correct=0, wrong=0;
+let answered=false, hintUsed=false, questions=[];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startSection(n){
+  currentSection=n; currentQ=0; score=0; correct=0; wrong=0;
+  answered=false; hintUsed=false;
+  questions=[...SECTIONS[n].questions].sort(()=>Math.random()-0.5);
+  showScreen('screen-quiz');
+  loadQuestion();
+}
+
+function loadQuestion(){
+  const q=questions[currentQ];
+  const total=questions.length;
+  const sec=SECTIONS[currentSection];
+
+  document.getElementById('quiz-section-tag').textContent=`${sec.emoji} ${sec.name}`;
+  document.getElementById('score-display').textContent=score;
+  document.getElementById('q-counter').textContent=`Question ${currentQ+1} of ${total}`;
+  document.getElementById('q-percent').textContent=Math.round((currentQ/total)*100)+'%';
+  document.getElementById('progress-bar').style.width=((currentQ/total)*100)+'%';
+  document.getElementById('rule-reminder').textContent=RULES[currentSection];
+
+  answered=false; hintUsed=false;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('input-area').style.display='none';
+  document.getElementById('choices-area').style.display='none';
+  document.getElementById('q-wrong').style.display='none';
+  document.getElementById('hint-text').style.display='none';
+  document.getElementById('fb-correct').style.display='none';
+
+  document.getElementById('q-type-label').textContent='🔵 Choose the Correct Answer';
+  document.getElementById('q-text').textContent=q.question;
+
+  const area=document.getElementById('choices-area');
+  area.innerHTML=''; area.style.display='flex';
+  const letters=['a','b','c','d'];
+  q.choices.forEach((choice,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-letter">${letters[i]}</span>${choice}`;
+    btn.onclick=()=>checkChoice(i,btn);
+    area.appendChild(btn);
+  });
+}
+
+function useHint(){
+  if(answered||hintUsed) return;
+  hintUsed=true;
+  const hb=document.getElementById('hint-btn');
+  hb.disabled=true; hb.textContent='💡 Used';
+  const q=questions[currentQ];
+  const letters=['a','b','c','d'];
+  const hDiv=document.getElementById('hint-text');
+  hDiv.textContent=`💡 Hint: The answer starts with letter "${letters[q.answer].toUpperCase()}"`;
+  hDiv.style.display='block';
+}
+
+function checkChoice(index, btn){
+  if(answered) return;
+  answered=true;
+  const q=questions[currentQ];
+  const isCorrect=index===q.answer;
+
+  document.querySelectorAll('.choice-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer) b.className='choice-btn correct-choice';
+    else if(b===btn&&!isCorrect) b.className='choice-btn wrong-choice';
+  });
+
+  if(isCorrect){
+    score+=hintUsed?5:10; correct++;
+    showFeedback('correct',`✅ Correct! +${hintUsed?5:10} points!`, q.explain);
+    if(correct%3===0) launchConfetti();
+  } else {
+    wrong++;
+    showFeedback('wrong','❌ Not quite!', q.explain,
+      `✅ Correct answer: "${q.choices[q.answer]}"`);
+  }
+  document.getElementById('score-display').textContent=score;
+  document.getElementById('next-btn').style.display='block';
+}
+
+function showFeedback(type, title, explain, extra){
+  const fb=document.getElementById('feedback');
+  fb.className='feedback show '+(type==='correct'?'correct-fb':type==='almost'?'almost-fb':'wrong-fb');
+  document.getElementById('fb-title').textContent=title;
+  document.getElementById('fb-explain').textContent=explain||'';
+  const fc=document.getElementById('fb-correct');
+  if(extra){ fc.textContent=extra; fc.style.display='block'; }
+  else fc.style.display='none';
+}
+
+function nextQuestion(){
+  currentQ++;
+  if(currentQ>=questions.length) showResults();
+  else loadQuestion();
+}
+
+function showResults(){
+  const total=questions.length;
+  const pct=Math.round((correct/total)*100);
+  document.getElementById('final-score').textContent=score;
+  document.getElementById('stat-correct').textContent=correct;
+  document.getElementById('stat-wrong').textContent=wrong;
+  document.getElementById('stat-pct').textContent=pct+'%';
+
+  let stars,message;
+  if(pct===100){stars='⭐⭐⭐⭐⭐';message='🏆 PERFECT! Adjective Master!';launchConfetti();}
+  else if(pct>=80){stars='⭐⭐⭐⭐';message='🎉 Excellent! Well done!';launchConfetti();}
+  else if(pct>=60){stars='⭐⭐⭐';message='👍 Good job! Keep practicing!';}
+  else if(pct>=40){stars='⭐⭐';message='💪 Keep trying, you can do it!';}
+  else{stars='⭐';message='📚 Review the section and try again!';}
+
+  document.getElementById('stars-display').textContent=stars;
+  document.getElementById('result-message').textContent=message;
+  showScreen('screen-results');
+}
+
+function retrySection(){ startSection(currentSection); }
+function backToMenu(){ showScreen('screen-select'); }
+function exitQuiz(){
+  if(!answered&&currentQ>0){
+    if(!confirm('⚠️ Exit? Your progress will be lost!')) return;
+  }
+  backToMenu();
+}
+
+function launchConfetti(){
+  const wrap=document.getElementById('confetti');
+  wrap.innerHTML='';
+  const colors=['#2BBFB0','#FFD94A','#FF6B6B','#7B5EA7','#27AE60','#1B3A6B'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;`;
+    wrap.appendChild(p);
+  }
+  setTimeout(()=>wrap.innerHTML='',3500);
+}
+</script>
+</body>
+</html>
